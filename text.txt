@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bara Shoot - Game Tembak Tembakan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #ff4757;
+            font-size: 2.8rem;
+            margin-bottom: 8px;
+            text-shadow: 0 0 10px rgba(255, 71, 87, 0.5);
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            color: #70a1ff;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 800px;
+            height: 500px;
+            margin: 0 auto 30px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
+            background: #0c2461;
+            border: 3px solid #1e3799;
+        }
+        
+        #gameCanvas {
+            background: #0c2461;
+            display: block;
+        }
+        
+        .game-ui {
+            display: flex;
+            justify-content: space-between;
+            width: 800px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(30, 55, 153, 0.7);
+            border-radius: 10px;
+            border: 2px solid #3742fa;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 25px;
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffdd59;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #70a1ff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        button {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #ff3838;
+        }
+        
+        button:hover {
+            background: #ff3838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(255, 71, 87, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        #startBtn {
+            background: #2ed573;
+            border-color: #1dd1a1;
+        }
+        
+        #startBtn:hover {
+            background: #1dd1a1;
+            box-shadow: 0 5px 10px rgba(29, 209, 161, 0.3);
+        }
+        
+        .instructions {
+            width: 800px;
+            background: rgba(30, 55, 153, 0.7);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 10px;
+            border: 2px solid #3742fa;
+        }
+        
+        .instructions h3 {
+            color: #ffdd59;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+        
+        .instructions ul {
+            list-style-type: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .instructions li {
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+            color: #70a1ff;
+        }
+        
+        .instructions li span {
+            color: #ffdd59;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        .mobile-controls {
+            display: none;
+            margin-top: 20px;
+            width: 300px;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .mobile-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 71, 87, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            user-select: none;
+            cursor: pointer;
+            border: 3px solid #ff3838;
+            box-shadow: 0 0 15px rgba(255, 71, 87, 0.5);
+        }
+        
+        .game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            display: none;
+        }
+        
+        .game-over h2 {
+            color: #ff4757;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px rgba(255, 71, 87, 0.7);
+        }
+        
+        .game-over p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #ffdd59;
+        }
+        
+        .power-up {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #ffdd59;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ffdd59;
+            display: none;
+            z-index: 5;
+        }
+        
+        .level-up {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ffdd59;
+            font-size: 3rem;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 221, 89, 0.8);
+            display: none;
+            z-index: 5;
+            animation: pulse 1.5s ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+        
+        @media (max-width: 850px) {
+            .game-container, .game-ui, .instructions {
+                width: 95vw;
+            }
+            
+            .game-container {
+                height: 400px;
+            }
+            
+            .instructions ul {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .mobile-controls {
+                display: flex;
+            }
+            
+            .game-container {
+                height: 350px;
+            }
+            
+            .stats {
+                gap: 15px;
+            }
+            
+            .stat-value {
+                font-size: 1.4rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .game-ui {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stats {
+                justify-content: space-around;
+            }
+        }
+        
+        footer {
+            margin-top: 30px;
+            color: #70a1ff;
+            text-align: center;
+            font-size: 0.9rem;
+            padding-top: 20px;
+            border-top: 1px solid rgba(112, 161, 255, 0.3);
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>BARA SHOOT</h1>
+        <p class="subtitle">Tembak semua musuh dan bertahan selama mungkin!</p>
+    </header>
+    
+    <div class="game-ui">
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="score">0</div>
+                <div class="stat-label">Skor</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="level">1</div>
+                <div class="stat-label">Level</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="lives">3</div>
+                <div class="stat-label">Nyawa</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="enemies">0</div>
+                <div class="stat-label">Musuh Tersisa</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="startBtn">Mulai Game</button>
+            <button id="pauseBtn">Jeda</button>
+            <button id="restartBtn">Ulangi</button>
+        </div>
+    </div>
+    
+    <div class="game-container">
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+        
+        <div class="game-over" id="gameOverScreen">
+            <h2>GAME OVER</h2>
+            <p>Skor Akhir: <span id="finalScore">0</span></p>
+            <button id="playAgainBtn">Main Lagi</button>
+        </div>
+        
+        <div class="level-up" id="levelUpText">LEVEL UP!</div>
+    </div>
+    
+    <div class="mobile-controls">
+        <div class="mobile-btn" id="leftBtn">←</div>
+        <div class="mobile-btn" id="shootBtn">●</div>
+        <div class="mobile-btn" id="rightBtn">→</div>
+    </div>
+    
+    <div class="instructions">
+        <h3>Cara Bermain:</h3>
+        <ul>
+            <li><span>← →</span> Gerakkan pesawat ke kiri dan kanan</li>
+            <li><span>SPACE / KLIK</span> Menembak peluru</li>
+            <li><span>TABURAN KUNING</span> Ambil untuk power-up</li>
+            <li><span>HINDARI MUSUH</span> Jaga pesawat Anda tetap aman</li>
+            <li><span>SKOR 500</span> Naik level setiap 500 poin</li>
+            <li><span>LEVEL TINGGI</span> Musuh lebih banyak dan lebih cepat</li>
+        </ul>
+    </div>
+    
+    <footer>
+        Dibuat dengan ❤️ untuk game Bara Shoot | Kontrol juga bisa dengan sentuhan pada layar sentuh
+    </footer>
+
+    <script>
+        // Elemen DOM
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const levelElement = document.getElementById('level');
+        const livesElement = document.getElementById('lives');
+        const enemiesElement = document.getElementById('enemies');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const finalScoreElement = document.getElementById('finalScore');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const levelUpText = document.getElementById('levelUpText');
+        
+        // Kontrol mobile
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+        const shootBtn = document.getElementById('shootBtn');
+        
+        // Variabel game
+        let game = {
+            running: false,
+            paused: false,
+            score: 0,
+            level: 1,
+            lives: 3,
+            enemiesLeft: 0,
+            enemySpeed: 1.5,
+            enemySpawnRate: 80, // frame antara spawn musuh
+            enemySpawnCounter: 0,
+            powerUpSpawnRate: 300, // frame antara spawn power-up
+            powerUpSpawnCounter: 0,
+            levelUpThreshold: 500
+        };
+        
+        // Objek pemain
+        const player = {
+            x: canvas.width / 2 - 25,
+            y: canvas.height - 70,
+            width: 50,
+            height: 60,
+            speed: 7,
+            color: '#ff4757',
+            isMovingLeft: false,
+            isMovingRight: false,
+            shootCooldown: 0,
+            shootSpeed: 15,
+            powerUpActive: false,
+            powerUpTimer: 0
+        };
+        
+        // Array untuk peluru, musuh, dan power-up
+        let bullets = [];
+        let enemies = [];
+        let powerUps = [];
+        let explosions = [];
+        
+        // Gambar untuk game (dibuat dengan canvas)
+        function drawPlayer() {
+            // Badan pesawat
+            ctx.fillStyle = player.color;
+            ctx.beginPath();
+            ctx.moveTo(player.x + player.width/2, player.y);
+            ctx.lineTo(player.x + player.width, player.y + player.height/2);
+            ctx.lineTo(player.x + player.width - 10, player.y + player.height);
+            ctx.lineTo(player.x + 10, player.y + player.height);
+            ctx.lineTo(player.x, player.y + player.height/2);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Kokpit
+            ctx.fillStyle = '#70a1ff';
+            ctx.beginPath();
+            ctx.arc(player.x + player.width/2, player.y + player.height/3, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Api dari mesin
+            const flameHeight = 15 + Math.sin(Date.now() / 100) * 5;
+            ctx.fillStyle = '#ffa502';
+            ctx.beginPath();
+            ctx.moveTo(player.x + 10, player.y + player.height);
+            ctx.lineTo(player.x + player.width/2, player.y + player.height + flameHeight);
+            ctx.lineTo(player.x + player.width - 10, player.y + player.height);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Efek power-up jika aktif
+            if (player.powerUpActive) {
+                ctx.strokeStyle = '#ffdd59';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(player.x + player.width/2, player.y + player.height/2, player.width/2 + 5, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+        
+        function drawBullets() {
+            bullets.forEach(bullet => {
+                // Bullet body
+                ctx.fillStyle = bullet.color;
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bullet.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Bullet trail
+                ctx.fillStyle = '#ffdd59';
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y + 5, bullet.radius - 1, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+        
+        function drawEnemies() {
+            enemies.forEach(enemy => {
+                // Badan musuh
+                ctx.fillStyle = enemy.color;
+                ctx.beginPath();
+                ctx.moveTo(enemy.x, enemy.y);
+                ctx.lineTo(enemy.x + enemy.width, enemy.y);
+                ctx.lineTo(enemy.x + enemy.width - 10, enemy.y + enemy.height);
+                ctx.lineTo(enemy.x + 10, enemy.y + enemy.height);
+                ctx.closePath();
+                ctx.fill();
+                
+                // Detail musuh
+                ctx.fillStyle = '#3742fa';
+                ctx.beginPath();
+                ctx.arc(enemy.x + enemy.width/2, enemy.y + enemy.height/2, 6, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Mata musuh
+                ctx.fillStyle = '#fff';
+                ctx.beginPath();
+                ctx.arc(enemy.x + enemy.width/3, enemy.y + enemy.height/3, 3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(enemy.x + 2*enemy.width/3, enemy.y + enemy.height/3, 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+        
+        function drawPowerUps() {
+            powerUps.forEach(powerUp => {
+                // Power-up body
+                ctx.fillStyle = powerUp.color;
+                ctx.beginPath();
+                ctx.arc(powerUp.x, powerUp.y, powerUp.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Power-up effect
+                ctx.strokeStyle = '#ffdd59';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(powerUp.x, powerUp.y, powerUp.radius + 3, 0, Math.PI * 2);
+                ctx.stroke();
+                
+                // Plus sign inside
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(powerUp.x - 3, powerUp.y - 8, 6, 16);
+                ctx.fillRect(powerUp.x - 8, powerUp.y - 3, 16, 6);
+            });
+        }
+        
+        function drawExplosions() {
+            explosions.forEach(explosion => {
+                const alpha = explosion.lifetime / explosion.maxLifetime;
+                const radius = explosion.radius * (1 - alpha);
+                
+                // Explosion effect
+                ctx.fillStyle = `rgba(255, 221, 89, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(explosion.x, explosion.y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Inner explosion
+                ctx.fillStyle = `rgba(255, 71, 87, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(explosion.x, explosion.y, radius * 0.7, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+        
+        // Update game state
+        function updateGame() {
+            if (!game.running || game.paused) return;
+            
+            // Update posisi pemain
+            if (player.isMovingLeft && player.x > 0) {
+                player.x -= player.speed;
+            }
+            if (player.isMovingRight && player.x < canvas.width - player.width) {
+                player.x += player.speed;
+            }
+            
+            // Update cooldown tembakan
+            if (player.shootCooldown > 0) {
+                player.shootCooldown--;
+            }
+            
+            // Update timer power-up
+            if (player.powerUpActive) {
+                player.powerUpTimer--;
+                if (player.powerUpTimer <= 0) {
+                    player.powerUpActive = false;
+                }
+            }
+            
+            // Update peluru
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                bullets[i].y -= bullets[i].speed;
+                
+                // Hapus peluru jika keluar layar
+                if (bullets[i].y < 0) {
+                    bullets.splice(i, 1);
+                }
+            }
+            
+            // Update musuh
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                enemies[i].y += enemies[i].speed;
+                
+                // Hapus musuh jika keluar layar
+                if (enemies[i].y > canvas.height) {
+                    enemies.splice(i, 1);
+                    game.enemiesLeft--;
+                    
+                    // Kurangi nyawa jika musuh lewat
+                    if (game.running) {
+                        game.lives--;
+                        livesElement.textContent = game.lives;
+                        if (game.lives <= 0) {
+                            gameOver();
+                        }
+                    }
+                }
+            }
+            
+            // Update power-up
+            for (let i = powerUps.length - 1; i >= 0; i--) {
+                powerUps[i].y += powerUps[i].speed;
+                
+                // Hapus power-up jika keluar layar
+                if (powerUps[i].y > canvas.height) {
+                    powerUps.splice(i, 1);
+                }
+            }
+            
+            // Update ledakan
+            for (let i = explosions.length - 1; i >= 0; i--) {
+                explosions[i].lifetime--;
+                if (explosions[i].lifetime <= 0) {
+                    explosions.splice(i, 1);
+                }
+            }
+            
+            // Deteksi tabrakan peluru dengan musuh
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                for (let j = enemies.length - 1; j >= 0; j--) {
+                    if (isColliding(bullets[i], enemies[j])) {
+                        // Tambah skor
+                        game.score += 10 * game.level;
+                        scoreElement.textContent = game.score;
+                        
+                        // Buat efek ledakan
+                        explosions.push({
+                            x: enemies[j].x + enemies[j].width/2,
+                            y: enemies[j].y + enemies[j].height/2,
+                            radius: 20,
+                            lifetime: 30,
+                            maxLifetime: 30
+                        });
+                        
+                        // Hapus peluru dan musuh
+                        bullets.splice(i, 1);
+                        enemies.splice(j, 1);
+                        game.enemiesLeft--;
+                        
+                        // Cek jika naik level
+                        if (game.score >= game.level * game.levelUpThreshold) {
+                            levelUp();
+                        }
+                        
+                        break;
+                    }
+                }
+            }
+            
+            // Deteksi tabrakan pemain dengan musuh
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                if (isColliding(player, enemies[i])) {
+                    // Buat efek ledakan
+                    explosions.push({
+                        x: player.x + player.width/2,
+                        y: player.y + player.height/2,
+                        radius: 30,
+                        lifetime: 40,
+                        maxLifetime: 40
+                    });
+                    
+                    // Kurangi nyawa
+                    game.lives--;
+                    livesElement.textContent = game.lives;
+                    
+                    // Hapus musuh
+                    enemies.splice(i, 1);
+                    game.enemiesLeft--;
+                    
+                    // Cek game over
+                    if (game.lives <= 0) {
+                        gameOver();
+                    }
+                    
+                    break;
+                }
+            }
+            
+            // Deteksi tabrakan pemain dengan power-up
+            for (let i = powerUps.length - 1; i >= 0; i--) {
+                if (isColliding(player, powerUps[i])) {
+                    // Aktifkan power-up
+                    player.powerUpActive = true;
+                    player.powerUpTimer = 300; // 5 detik pada 60fps
+                    player.shootSpeed = 8; // Tembakan lebih cepat
+                    
+                    // Hapus power-up
+                    powerUps.splice(i, 1);
+                    
+                    // Tambah skor
+                    game.score += 50;
+                    scoreElement.textContent = game.score;
+                    
+                    break;
+                }
+            }
+            
+            // Spawn musuh
+            game.enemySpawnCounter++;
+            if (game.enemySpawnCounter >= game.enemySpawnRate) {
+                spawnEnemy();
+                game.enemySpawnCounter = 0;
+            }
+            
+            // Spawn power-up
+            game.powerUpSpawnCounter++;
+            if (game.powerUpSpawnCounter >= game.powerUpSpawnRate) {
+                spawnPowerUp();
+                game.powerUpSpawnCounter = 0;
+            }
+            
+            // Update UI
+            enemiesElement.textContent = game.enemiesLeft;
+        }
+        
+        // Fungsi untuk menggambar game
+        function drawGame() {
+            // Clear canvas dengan gradien
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#0c2461');
+            gradient.addColorStop(1, '#1e3799');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Gambar bintang latar belakang
+            drawStars();
+            
+            // Gambar semua objek
+            drawBullets();
+            drawEnemies();
+            drawPowerUps();
+            drawExplosions();
+            drawPlayer();
+            
+            // Gambar UI in-game
+            drawGameUI();
+        }
+        
+        // Gambar bintang di latar belakang
+        function drawStars() {
+            // Gambar bintang statis
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            for (let i = 0; i < 50; i++) {
+                const x = (i * 23) % canvas.width;
+                const y = (i * 17) % canvas.height;
+                const size = Math.random() * 2 + 1;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Gambar bintang berkedip
+            const time = Date.now() / 1000;
+            ctx.fillStyle = `rgba(255, 255, 255, ${0.5 + 0.5 * Math.sin(time)})`;
+            for (let i = 0; i < 20; i++) {
+                const x = (i * 37) % canvas.width;
+                const y = (i * 29) % canvas.height;
+                const size = Math.random() * 1.5 + 0.5;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        // Gambar UI in-game
+        function drawGameUI() {
+            // Power-up timer bar
+            if (player.powerUpActive) {
+                const barWidth = 100;
+                const barHeight = 10;
+                const barX = canvas.width - barWidth - 10;
+                const barY = 20;
+                const percentage = player.powerUpTimer / 300;
+                
+                // Background bar
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.fillRect(barX, barY, barWidth, barHeight);
+                
+                // Timer bar
+                ctx.fillStyle = '#ffdd59';
+                ctx.fillRect(barX, barY, barWidth * percentage, barHeight);
+                
+                // Bar border
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(barX, barY, barWidth, barHeight);
+                
+                // Power-up text
+                ctx.fillStyle = '#fff';
+                ctx.font = '12px Arial';
+                ctx.fillText('POWER-UP', barX, barY - 5);
+            }
+        }
+        
+        // Fungsi bantu
+        function isColliding(obj1, obj2) {
+            // Untuk objek bulat (peluru, power-up)
+            if (obj1.radius && obj2.radius) {
+                const dx = obj1.x - obj2.x;
+                const dy = obj1.y - obj2.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                return distance < (obj1.radius + obj2.radius);
+            }
+            
+            // Untuk objek persegi (pemain, musuh)
+            if (!obj1.radius && !obj2.radius) {
+                return obj1.x < obj2.x + obj2.width &&
+                       obj1.x + obj1.width > obj2.x &&
+                       obj1.y < obj2.y + obj2.height &&
+                       obj1.y + obj1.height > obj2.y;
+            }
+            
+            // Untuk tabrakan antara bulat dan persegi
+            if (obj1.radius && !obj2.radius) {
+                // obj1 bulat, obj2 persegi
+                const closestX = Math.max(obj2.x, Math.min(obj1.x, obj2.x + obj2.width));
+                const closestY = Math.max(obj2.y, Math.min(obj1.y, obj2.y + obj2.height));
+                const dx = obj1.x - closestX;
+                const dy = obj1.y - closestY;
+                return (dx * dx + dy * dy) < (obj1.radius * obj1.radius);
+            }
+            
+            if (!obj1.radius && obj2.radius) {
+                // obj1 persegi, obj2 bulat
+                const closestX = Math.max(obj1.x, Math.min(obj2.x, obj1.x + obj1.width));
+                const closestY = Math.max(obj1.y, Math.min(obj2.y, obj1.y + obj1.height));
+                const dx = obj2.x - closestX;
+                const dy = obj2.y - closestY;
+                return (dx * dx + dy * dy) < (obj2.radius * obj2.radius);
+            }
+            
+            return false;
+        }
+        
+        function spawnEnemy() {
+            const width = 40 + Math.random() * 20;
+            const height = 40 + Math.random() * 20;
+            const x = Math.random() * (canvas.width - width);
+            const speed = game.enemySpeed + Math.random() * 0.5;
+            
+            // Warna musuh berdasarkan level
+            const hue = 200 + game.level * 10;
+            const color = `hsl(${hue}, 70%, 50%)`;
+            
+            enemies.push({
+                x: x,
+                y: -height,
+                width: width,
+                height: height,
+                speed: speed,
+                color: color
+            });
+            
+            game.enemiesLeft++;
+        }
+        
+        function spawnPowerUp() {
+            const x = Math.random() * (canvas.width - 30);
+            
+            powerUps.push({
+                x: x,
+                y: -20,
+                radius: 10,
+                speed: 2,
+                color: '#ffdd59'
+            });
+        }
+        
+        function shoot() {
+            if (player.shootCooldown <= 0) {
+                bullets.push({
+                    x: player.x + player.width/2,
+                    y: player.y,
+                    radius: 5,
+                    speed: player.shootSpeed,
+                    color: '#ff4757'
+                });
+                
+                // Reset cooldown
+                player.shootCooldown = player.powerUpActive ? 10 : 20;
+                
+                // Efek suara tembakan (visual)
+                ctx.fillStyle = 'rgba(255, 221, 89, 0.7)';
+                ctx.beginPath();
+                ctx.arc(player.x + player.width/2, player.y + 10, 8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function levelUp() {
+            game.level++;
+            levelElement.textContent = game.level;
+            
+            // Tingkatkan kesulitan
+            game.enemySpeed += 0.3;
+            game.enemySpawnRate = Math.max(30, game.enemySpawnRate - 10);
+            
+            // Tampilkan animasi level up
+            levelUpText.style.display = 'block';
+            setTimeout(() => {
+                levelUpText.style.display = 'none';
+            }, 1500);
+        }
+        
+        function gameOver() {
+            game.running = false;
+            finalScoreElement.textContent = game.score;
+            gameOverScreen.style.display = 'flex';
+        }
+        
+        function startGame() {
+            // Reset game state
+            game.running = true;
+            game.paused = false;
+            game.score = 0;
+            game.level = 1;
+            game.lives = 3;
+            game.enemiesLeft = 0;
+            game.enemySpeed = 1.5;
+            game.enemySpawnRate = 80;
+            
+            // Reset player
+            player.x = canvas.width / 2 - 25;
+            player.y = canvas.height - 70;
+            player.powerUpActive = false;
+            player.powerUpTimer = 0;
+            player.shootSpeed = 15;
+            
+            // Clear arrays
+            bullets = [];
+            enemies = [];
+            powerUps = [];
+            explosions = [];
+            
+            // Update UI
+            scoreElement.textContent = game.score;
+            levelElement.textContent = game.level;
+            livesElement.textContent = game.lives;
+            enemiesElement.textContent = game.enemiesLeft;
+            
+            // Sembunyikan game over screen
+            gameOverScreen.style.display = 'none';
+            
+            // Mulai game loop
+            gameLoop();
+        }
+        
+        function pauseGame() {
+            game.paused = !game.paused;
+            pauseBtn.textContent = game.paused ? 'Lanjut' : 'Jeda';
+        }
+        
+        // Game loop
+        function gameLoop() {
+            updateGame();
+            drawGame();
+            
+            if (game.running) {
+                requestAnimationFrame(gameLoop);
+            }
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', () => {
+            startGame();
+            startBtn.textContent = 'Mulai Ulang';
+        });
+        
+        pauseBtn.addEventListener('click', pauseGame);
+        
+        restartBtn.addEventListener('click', startGame);
+        
+        playAgainBtn.addEventListener('click', startGame);
+        
+        // Kontrol keyboard
+        document.addEventListener('keydown', (e) => {
+            if (!game.running || game.paused) return;
+            
+            switch(e.key) {
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    player.isMovingLeft = true;
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    player.isMovingRight = true;
+                    break;
+                case ' ':
+                    shoot();
+                    e.preventDefault(); // Mencegah scroll halaman
+                    break;
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            switch(e.key) {
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    player.isMovingLeft = false;
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    player.isMovingRight = false;
+                    break;
+            }
+        });
+        
+        // Kontrol mouse/touch pada canvas
+        canvas.addEventListener('click', (e) => {
+            if (!game.running || game.paused) return;
+            shoot();
+        });
+        
+        canvas.addEventListener('mousemove', (e) => {
+            if (!game.running || game.paused) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            
+            // Gerakkan pemain ke posisi mouse (dibatasi di dalam canvas)
+            player.x = Math.max(0, Math.min(mouseX - player.width/2, canvas.width - player.width));
+        });
+        
+        // Kontrol mobile
+        leftBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            player.isMovingLeft = true;
+        });
+        
+        leftBtn.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            player.isMovingLeft = false;
+        });
+        
+        rightBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            player.isMovingRight = true;
+        });
+        
+        rightBtn.addEventListener('touchend', (e
